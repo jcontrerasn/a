@@ -305,8 +305,7 @@ namespace TrackIT_backend.Controllers
             }
 
             return new TareaService(
-                new SqlTareaRepository(connection.ConnectionString),
-                new SqlUsuarioRolRepository(connection.ConnectionString));
+                new SqlTareaRepository(connection.ConnectionString));
         }
     }
 }

@@ -12,14 +12,9 @@ namespace TrackIT_backend.Services
     public class TareaService : ITareaService
     {
         private readonly ITareaRepository repository;
-        private readonly IUsuarioRolRepository usuarioRolRepository;
-
-        public TareaService(
-            ITareaRepository repository,
-            IUsuarioRolRepository usuarioRolRepository)
+        public TareaService(ITareaRepository repository)
         {
             this.repository = repository;
-            this.usuarioRolRepository = usuarioRolRepository;
         }
 
         public async Task<TareaDetalleResponseDto> ObtenerDetallePorIdAsync(
@@ -356,21 +351,6 @@ namespace TrackIT_backend.Services
             }
 
             var usuario = request.Usuario.Trim();
-
-            if (flag == "otras")
-            {
-                var rol = await usuarioRolRepository
-                    .ObtenerNombreRolActivoAsync(
-                        usuario,
-                        cancellationToken);
-
-                if (string.IsNullOrWhiteSpace(rol))
-                {
-                    throw new ArgumentException(
-                        "El usuario no está registrado o no tiene un rol activo en el sistema.",
-                        "request");
-                }
-            }
 
             var tareas = await repository.ObtenerPorFlagAsync(
                 flag,
