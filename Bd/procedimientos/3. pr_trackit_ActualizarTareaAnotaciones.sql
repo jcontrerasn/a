@@ -79,7 +79,7 @@ BEGIN
         VALUES
         (
             @PidTarea,
-            'ANOTACION_AGREGADA',
+            'ANOTACION AGREGADA',
             LTRIM(RTRIM(@PusuarioAutor)),
             'Anotación agregada',
             @EstadoAnterior,
@@ -115,7 +115,7 @@ BEGIN
             VALUES
             (
                 @PidTarea,
-                'COMPLETADA',
+                'TAREA COMPLETADA',
                 LTRIM(RTRIM(@PusuarioAutor)),
                 N'Tarea completada.',
                 @EstadoAnterior,

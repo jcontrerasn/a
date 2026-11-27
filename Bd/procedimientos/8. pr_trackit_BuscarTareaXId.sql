@@ -22,6 +22,7 @@ BEGIN
         TT.Titulo,
 		TT.CodigoTarea,
         TT.FechaVencimiento,
+        TT.FechaCreacion,
         TT.Descripcion,
 		TU.NombreCompleto as UsuarioCreador,
         TT.Estado

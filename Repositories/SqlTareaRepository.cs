@@ -52,6 +52,8 @@ namespace TrackIT_backend.Repositories
                         Titulo = LeerTexto(reader, "Titulo"),
                         FechaVencimiento = reader.GetDateTime(
                             reader.GetOrdinal("FechaVencimiento")),
+                        FechaCreacion = reader.GetDateTime(
+                            reader.GetOrdinal("FechaCreacion")),
                         Descripcion = LeerTexto(reader, "Descripcion"),
                         UsuarioCreador = LeerTexto(reader, "UsuarioCreador"),
                         Estado = LeerTexto(reader, "Estado")

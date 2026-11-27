@@ -147,7 +147,7 @@ BEGIN
         )
         SELECT
             @IdTarea,
-            'CREADA',
+            'TAREA CREADA',
             LTRIM(RTRIM(@PusuarioCreador)),
             Datos.DescripcionEvento,
             'Activa',

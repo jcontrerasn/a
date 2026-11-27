@@ -87,6 +87,7 @@ BEGIN
         DECLARE @InvolucradosNuevos NVARCHAR(MAX);
         DECLARE @TituloNuevo NVARCHAR(120) = LTRIM(RTRIM(@Ptitulo));
         DECLARE @DescripcionNueva NVARCHAR(MAX) = LTRIM(RTRIM(@Pdescripcion));
+        DECLARE @EstadoNuevo VARCHAR(20);
 
         IF NOT EXISTS
         (
@@ -104,6 +105,14 @@ BEGIN
             @FechaVencimientoAnterior = FechaVencimiento
         FROM dbo.TRACKIT_Tareas
         WHERE IdTarea = @PidTarea;
+
+        SET @EstadoNuevo = @EstadoAnterior;
+
+        IF @EstadoAnterior = 'Vencida'
+           AND @PfechaVencimiento >= CONVERT(DATE, GETDATE())
+        BEGIN
+            SET @EstadoNuevo = 'Activa';
+        END;
 
         SELECT @InvolucradosAnteriores = STUFF
         (
@@ -137,6 +146,7 @@ BEGIN
             Titulo = @TituloNuevo,
             Descripcion = @DescripcionNueva,
             FechaVencimiento = @PfechaVencimiento,
+            Estado = @EstadoNuevo,
             FechaModificacion = GETDATE()
         WHERE IdTarea = @PidTarea;
 
@@ -164,8 +174,8 @@ BEGIN
             )
             VALUES
             (
-                @PidTarea, 'ACTUALIZADA', @UsuarioHistorial,
-                N'Titulo actualizado.', @EstadoAnterior, @EstadoAnterior,
+                @PidTarea, 'TAREA ACTUALIZADA', @UsuarioHistorial,
+                N'Titulo actualizado.', @EstadoAnterior, @EstadoNuevo,
                 'Titulo', @TituloAnterior, @TituloNuevo
             );
         END;
@@ -180,8 +190,8 @@ BEGIN
             )
             VALUES
             (
-                @PidTarea, 'ACTUALIZADA', @UsuarioHistorial,
-                N'Descripcion actualizada.', @EstadoAnterior, @EstadoAnterior,
+                @PidTarea, 'TAREA ACTUALIZADA', @UsuarioHistorial,
+                N'Descripcion actualizada.', @EstadoAnterior, @EstadoNuevo,
                 'Descripcion', @DescripcionAnterior, @DescripcionNueva
             );
         END;
@@ -196,8 +206,8 @@ BEGIN
             )
             VALUES
             (
-                @PidTarea, 'ACTUALIZADA', @UsuarioHistorial,
-                N'Fecha de vencimiento actualizada.', @EstadoAnterior, @EstadoAnterior,
+                @PidTarea, 'TAREA ACTUALIZADA', @UsuarioHistorial,
+                N'Fecha de vencimiento actualizada.', @EstadoAnterior, @EstadoNuevo,
                 'FechaVencimiento',
                 CONVERT(NVARCHAR(10), @FechaVencimientoAnterior, 23),
                 CONVERT(NVARCHAR(10), @PfechaVencimiento, 23)
@@ -214,9 +224,26 @@ BEGIN
             )
             VALUES
             (
-                @PidTarea, 'ACTUALIZADA', @UsuarioHistorial,
-                N'Involucrados actualizados.', @EstadoAnterior, @EstadoAnterior,
+                @PidTarea, 'TAREA ACTUALIZADA', @UsuarioHistorial,
+                N'Involucrados actualizados.', @EstadoAnterior, @EstadoNuevo,
                 'Involucrados', @InvolucradosAnteriores, @InvolucradosNuevos
+            );
+        END;
+
+        IF ISNULL(@EstadoAnterior, '') <> ISNULL(@EstadoNuevo, '')
+        BEGIN
+            INSERT INTO dbo.TRACKIT_TareaHistorial
+            (
+                IdTarea, TipoEvento, Usuario, Descripcion,
+                EstadoAnterior, EstadoNuevo,
+                CampoModificado, ValorAnterior, ValorNuevo
+            )
+            VALUES
+            (
+                @PidTarea, 'TAREA ACTUALIZADA', @UsuarioHistorial,
+                N'Estado actualizado automáticamente por la fecha de vencimiento.',
+                @EstadoAnterior, @EstadoNuevo,
+                'Estado', @EstadoAnterior, @EstadoNuevo
             );
         END;
 

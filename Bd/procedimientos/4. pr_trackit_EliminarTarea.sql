@@ -59,9 +59,9 @@ BEGIN
         VALUES
         (
             @PidTarea,
-            'ELIMINADA',
+            'TAREA ELIMINADA',
             LTRIM(RTRIM(@PusuarioCreador)),
-            N'Tarea eliminada logicamente.',
+            N'Tarea eliminada.',
             @EstadoAnterior,
             'Eliminada',
             'Estado',

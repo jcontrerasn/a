@@ -41,6 +41,7 @@ namespace TrackIT_backend.Services
                 CodigoTarea = tarea.CodigoTarea,
                 Titulo = tarea.Titulo,
                 FechaVencimiento = tarea.FechaVencimiento,
+                FechaCreacion = tarea.FechaCreacion,
                 Descripcion = tarea.Descripcion,
                 UsuarioCreador = tarea.UsuarioCreador,
                 Estado = tarea.Estado,
