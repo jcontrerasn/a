@@ -12,6 +12,7 @@ using TrackIT_backend.Services;
 namespace TrackIT_backend.Controllers
 {
     [RoutePrefix("api/alertas")]
+    [Authorize]
     public class AlertasController : ApiController
     {
         private readonly IAlertaService alertaService;

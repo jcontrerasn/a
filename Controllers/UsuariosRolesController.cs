@@ -13,6 +13,7 @@ using TrackIT_backend.Services;
 namespace TrackIT_backend.Controllers
 {
     [RoutePrefix("api/usuario-roles")]
+    [Authorize]
     public class UsuariosRolesController : ApiController
     {
         private readonly IUsuarioRolService usuarioRolService;

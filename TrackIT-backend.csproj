@@ -48,6 +48,7 @@
     <Reference Include="System.Web.ApplicationServices" />
     <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System.Core" />
+    <Reference Include="System.DirectoryServices.AccountManagement" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Web" />
@@ -142,6 +143,7 @@
     <Compile Include="Controllers\UsuariosRolesController.cs" />
     <Compile Include="Controllers\RolesController.cs" />
     <Compile Include="Controllers\AlertasController.cs" />
+    <Compile Include="Controllers\AuthController.cs" />
     <Compile Include="Dtos\ApiResponse.cs" />
     <Compile Include="Dtos\AnotacionTareaResponseDto.cs" />
     <Compile Include="Dtos\ActualizarTareaRequestDto.cs" />
@@ -157,6 +159,8 @@
     <Compile Include="Dtos\UsuarioCuentaResponse.cs" />
     <Compile Include="Dtos\BuscarUsuariosPorFiltroRequestDto.cs" />
     <Compile Include="Dtos\PersonalTrackItResponseDto.cs" />
+    <Compile Include="Dtos\LoginRequestDto.cs" />
+    <Compile Include="Dtos\LoginResponseDto.cs" />
     <Compile Include="Dtos\UsuarioRolResponseDto.cs" />
     <Compile Include="Dtos\ActualizarUsuarioRolRequestDto.cs" />
     <Compile Include="Dtos\CrearUsuarioRolRequestDto.cs" />
@@ -193,6 +197,7 @@
     <Compile Include="Services\UsuarioRolService.cs" />
     <Compile Include="Services\RolService.cs" />
     <Compile Include="Services\AlertaService.cs" />
+    <Compile Include="Services\AutenticacionService.cs" />
     <Compile Include="Interfaces\IRepository.cs" />
     <Compile Include="Interfaces\ITrackItemRepository.cs" />
     <Compile Include="Interfaces\ITrackItemService.cs" />

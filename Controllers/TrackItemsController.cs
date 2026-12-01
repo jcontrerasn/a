@@ -7,6 +7,7 @@ using TrackIT_backend.Services;
 namespace TrackIT_backend.Controllers
 {
     [RoutePrefix("api/track-items")]
+    [Authorize]
     public class TrackItemsController : ApiController
     {
         private readonly ITrackItemService service;

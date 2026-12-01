@@ -13,6 +13,7 @@ using TrackIT_backend.Services;
 namespace TrackIT_backend.Controllers
 {
     [RoutePrefix("api/tareas")]
+    [Authorize]
     public class TareasController : ApiController
     {
         private readonly ITareaService tareaService;

@@ -12,6 +12,7 @@ using TrackIT_backend.Services;
 namespace TrackIT_backend.Controllers
 {
     [RoutePrefix("api/roles")]
+    [Authorize]
     public class RolesController : ApiController
     {
         private readonly IRolService rolService;
