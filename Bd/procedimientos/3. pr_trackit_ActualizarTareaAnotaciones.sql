@@ -227,11 +227,12 @@ BEGIN
             SELECT
                 '<div style="margin-bottom: 14px;">' +
                 '<p style="font-size: 14px; margin: 0 0 6px 0;">' +
+                    '&#8226;&nbsp;' +
                     ISNULL(FORMAT(TA.FechaCreacion, 'dd/MM/yyyy hh:mm tt'), '') +
                     ' - ' +
                     COALESCE(NULLIF(TU.NombreCompleto, ''), TA.UsuarioAutor) +
                 '</p>' +
-                '<p style="font-size: 14px; margin: 0;">' +
+                '<p style="font-size: 14px; margin: 0; padding-left: 14px;">' +
                     REPLACE
                     (
                         REPLACE(ISNULL(CONVERT(NVARCHAR(MAX), TA.Comentario), ''),
@@ -242,7 +243,7 @@ BEGIN
                 '</p>' +
                 CASE
                     WHEN TA.EsComentarioCierre = 1 THEN
-                        '<p style="font-size: 14px; margin: 6px 0 0 0;">' +
+                        '<p style="font-size: 14px; margin: 6px 0 0 0; padding-left: 14px;">' +
                         '<strong>Es comentario de cierre: Si</strong>' +
                         '</p>'
                     ELSE ''
@@ -303,6 +304,7 @@ BEGIN
             @anotaciones;
 
         SET @firma =
+            '<hr style="border: 0; border-top: 1px solid #ddd; margin: 18px 0 10px 0;" />' +
             '<p style="font-size: 14px; margin: 0 0 10px 0;">' +
                 'Para dar seguimiento a su tarea, por favor dar clic en el siguiente enlace: ' +
                 '<a href="' + @urlTarea + '">clic aquí</a>' +

@@ -318,6 +318,7 @@ BEGIN
             SELECT
                 '<div style="margin-bottom: 10px;">' +
                 '<p style="font-size: 14px; margin: 0;">' +
+                    '&#8226;&nbsp;' +
                     '<strong>' +
                     CASE H.CampoModificado
                         WHEN 'Titulo' THEN 'Título'
@@ -327,7 +328,8 @@ BEGIN
                         WHEN 'Estado' THEN 'Estado'
                         ELSE H.CampoModificado
                     END +
-                    ':</strong><br />Valor anterior: ' +
+                    ':</strong><br />' +
+                    '<span style="display: inline-block; padding-left: 14px;">Valor anterior: ' +
                     ISNULL
                     (
                         CASE
@@ -338,7 +340,8 @@ BEGIN
                         END,
                         '(vacío)'
                     ) +
-                    '<br />Valor actualizado: ' +
+                    '</span>' +
+                    '<br /><span style="display: inline-block; padding-left: 14px;">Valor actualizado: ' +
                     ISNULL
                     (
                         CASE
@@ -349,6 +352,7 @@ BEGIN
                         END,
                         '(vacío)'
                     ) +
+                    '</span>' +
                 '</p>' +
                 '</div>'
             FROM dbo.TRACKIT_TareaHistorial H WITH (NOLOCK)
@@ -374,21 +378,28 @@ BEGIN
             SELECT
                 '<div style="margin-bottom: 14px;">' +
                 '<p style="font-size: 14px; margin: 0 0 6px 0;">' +
+                    '&#8226;&nbsp;' +
                     ISNULL(
                         FORMAT(TA.FechaCreacion, 'dd/MM/yyyy hh:mm tt') +
-                            '. - ' +
+                            ' - ' +
                             COALESCE(
                                 NULLIF(TU.NombreCompleto, ''),
                                 TA.UsuarioAutor),
                         ''
                     ) +
                 '</p>' +
-                '<p style="font-size: 14px; margin: 0;">' +
-                    ISNULL(CONVERT(NVARCHAR(MAX), TA.Comentario), '') +
+                '<p style="font-size: 14px; margin: 0; padding-left: 14px;">' +
+                    REPLACE
+                    (
+                        REPLACE(ISNULL(CONVERT(NVARCHAR(MAX), TA.Comentario), ''),
+                            CHAR(13) + CHAR(10), '<br />'),
+                        CHAR(10),
+                        '<br />'
+                    ) +
                 '</p>' +
                 CASE
                     WHEN TA.EsComentarioCierre = 1 THEN
-                        '<p style="font-size: 14px; margin: 6px 0 0 0;">' +
+                        '<p style="font-size: 14px; margin: 6px 0 0 0; padding-left: 14px;">' +
                         '<strong>Es comentario de cierre: Si</strong>' +
                         '</p>'
                     ELSE ''
@@ -439,6 +450,7 @@ BEGIN
             @anotaciones;
 
         SET @firma =
+            '<hr style="border: 0; border-top: 1px solid #ddd; margin: 18px 0 10px 0;" />' +
             '<p style="font-size: 14px; margin: 0 0 10px 0;">' +
                 'Para dar seguimiento a su tarea, por favor dar clic en el siguiente enlace: ' +
                 '<a href="' + @urlTarea + '">clic aquí</a>' +
