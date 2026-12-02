@@ -1,122 +1,168 @@
-DECLARE @IdTarea INT = 39;
+DECLARE @email NVARCHAR(MAX);
+DECLARE @copia NVARCHAR(MAX);
+DECLARE @oculta NVARCHAR(MAX);
+
+DECLARE @asunto NVARCHAR(250);
+--DECLARE @IdTarea INT = 39;
+DECLARE @urlTarea NVARCHAR(500);
+
+DECLARE @titulo NVARCHAR(250);
+DECLARE @fechaCaducidad VARCHAR(10);
+DECLARE @descripcion NVARCHAR(MAX);
+DECLARE @descripcionHtml NVARCHAR(MAX);
+
+DECLARE @anotaciones NVARCHAR(MAX);
+DECLARE @cantidadAnotaciones INT;
+
+DECLARE @cabecera NVARCHAR(MAX);
+DECLARE @firma NVARCHAR(MAX);
+DECLARE @final NVARCHAR(MAX);
+DECLARE @cadena NVARCHAR(MAX);
 
 DECLARE @ProfileMail VARCHAR(50);
+
 SELECT TOP (1)
     @ProfileMail = ValorTexto
 FROM dbo.SM_PARAMETRO WITH (NOLOCK)
 WHERE tipo = 'ProfileMail';
 
-DECLARE @usuarioCreador VARCHAR(100);
-DECLARE @asunto NVARCHAR(250);
-DECLARE @titulo NVARCHAR(120);
-DECLARE @fechaVencimiento VARCHAR(10);
-DECLARE @descripcion NVARCHAR(MAX);
-DECLARE @anotaciones NVARCHAR(MAX);
-DECLARE @para NVARCHAR(MAX);
-DECLARE @copia NVARCHAR(MAX);
-DECLARE @tableHTML NVARCHAR(MAX);
-
 SELECT TOP (1)
-    @usuarioCreador = TT.UsuarioCreador,
-    @para = TU.Correo
-FROM dbo.TRACKIT_Tareas TT WITH (NOLOCK)
-LEFT JOIN dbo.TS_USUARIO TU WITH (NOLOCK)
-    ON TU.Usuario = TT.UsuarioCreador
-WHERE TT.IdTarea = @IdTarea;
-
-SELECT @copia = STUFF
-(
-    (
-        SELECT ';' + TU.Correo
-        FROM dbo.TRACKIT_TareaInvolucrados TI
-        INNER JOIN dbo.TS_USUARIO TU
-            ON TI.Usuario = TU.Usuario
-        WHERE TI.IdTarea = @IdTarea
-            AND TI.Usuario <> ISNULL(@usuarioCreador, '')
-            AND TU.Correo IS NOT NULL
-        FOR XML PATH(''), TYPE
-    ).value('.', 'VARCHAR(MAX)'),
-    1,
-    1,
-    ''
-);
-
-SELECT TOP (1)
-    @titulo = ISNULL(TT.Titulo, ''),
-    @fechaVencimiento = ISNULL(
-        CONVERT(VARCHAR(10), TT.FechaVencimiento, 103),
+    @titulo = ISNULL(Titulo, ''),
+    @fechaCaducidad = ISNULL(
+        CONVERT(VARCHAR(10), FechaVencimiento, 103),
         ''
     ),
-    @descripcion = ISNULL(TT.Descripcion, '')
-FROM dbo.TRACKIT_Tareas TT WITH (NOLOCK)
-WHERE TT.IdTarea = @IdTarea;
+    @descripcion = ISNULL(Descripcion, '')
+FROM dbo.TRACKIT_Tareas WITH (NOLOCK)
+WHERE IdTarea = @IdTarea;
+
+SET @descripcionHtml = REPLACE
+(
+    REPLACE(@descripcion, CHAR(13) + CHAR(10), '<br />'),
+    CHAR(10),
+    '<br />'
+);
 
 SET @asunto = 'Tarea: ' + ISNULL(@titulo, '');
+SET @urlTarea = 'http://bdserver01/TrackIT/tareas/' +
+    CONVERT(VARCHAR(20), @IdTarea);
+
+SELECT @cantidadAnotaciones = COUNT(*)
+FROM dbo.TRACKIT_TareaAnotaciones WITH (NOLOCK)
+WHERE IdTarea = @IdTarea;
 
 SELECT @anotaciones =
 (
     SELECT
-        '<tr>' +
-        '<td style="text-align: left;"> Usuario: <strong>' +
-            ISNULL(TA.UsuarioAutor, '') +
-            '</strong> - Fecha: <strong>' +
+        '<div style="margin-bottom: 14px;">' +
+        '<p style="font-size: 14px; margin: 0 0 6px 0;">' +
+            -- '<strong>' +
             ISNULL(
-                FORMAT(TA.FechaCreacion, 'dd/MM/yyyy hh:mm tt'),
+                FORMAT(TA.FechaCreacion, 'dd/MM/yyyy hh:mm tt') +
+                    '. - ' +
+                    COALESCE(NULLIF(TU.NombreCompleto, ''), TA.UsuarioAutor),
                 ''
             ) +
-            '</strong></td>' +
-        '</tr>' +
-        '<tr>' +
-        '<td style="text-align: left;"> Comentario: <strong>' +
+            -- '</strong>' +
+        '</p>' +
+        '<p style="font-size: 14px; margin: 0;">' +
             ISNULL(CONVERT(NVARCHAR(MAX), TA.Comentario), '') +
-            '</strong></td>' +
-        '</tr>' +
+        '</p>' +
         CASE
             WHEN TA.EsComentarioCierre = 1 THEN
-                '<tr>' +
-                '<td style="text-align: left;"> Es comentario de cierre: <strong>Si</strong></td>' +
-                '</tr>'
+                '<p style="font-size: 14px; margin: 6px 0 0 0;">' +
+                '<strong>Es comentario de cierre: Si</strong>' +
+                '</p>'
             ELSE ''
         END +
-        '<tr><td><br /></td></tr>'
-    FROM dbo.TRACKIT_TareaAnotaciones TA
+        '</div>'
+    FROM dbo.TRACKIT_TareaAnotaciones TA WITH (NOLOCK)
+    LEFT JOIN dbo.TS_USUARIO TU WITH (NOLOCK)
+        ON TU.Usuario = TA.UsuarioAutor
     WHERE TA.IdTarea = @IdTarea
-    ORDER BY TA.FechaCreacion, TA.IdAnotacion
+    ORDER BY TA.FechaCreacion DESC, TA.IdAnotacion DESC
     FOR XML PATH(''), TYPE
 ).value('.', 'NVARCHAR(MAX)');
 
 SET @anotaciones = ISNULL
 (
     NULLIF(@anotaciones, ''),
-    '<tr><td style="text-align: left;">No hay anotaciones registradas.</td></tr>'
+    '<p style="font-size: 14px; margin: 0 0 10px 0;">No hay anotaciones registradas.</p>'
 );
 
-SET @tableHTML = '<table class="tabla" width="100%">' +
-    '<tbody>' +
-    '<tr><td style="text-align: left;">Estimados Sres.</td></tr>' +
-    '<tr><td><br /></td></tr>' +
-    '<tr><td style="text-align: left;">Se ha actualizado la siguiente tarea:</td></tr>' +
-    '<tr><td style="text-align: left;">Titulo de la tarea: <strong>' +
-        ISNULL(@titulo, '') + '</strong></td></tr>' +
-    '<tr><td style="text-align: left;">Fecha de vencimiento: <strong>' +
-        ISNULL(@fechaVencimiento, '') + '</strong></td></tr>' +
-    '<tr><td style="text-align: left;">Descripcion: <strong>' +
-        ISNULL(@descripcion, '') + '</strong></td></tr>' +
-    '<tr><td><br /></td></tr>' +
-    '<tr><td style="text-align: left;">Anotaciones:</td></tr>' +
-    @anotaciones +
-    '<tr><td><br /></td></tr>' +
-    '<tr><td style="text-align: left;">Atte.</td></tr>' +
-    '<tr><td style="text-align: left;">Gestion y control de servicios TI (TrackIT)</td></tr>' +
-    '</tbody></table>';
+SET @cabecera =
+    '<div style="font-family: Arial, sans-serif; font-size: 14px; color: #222;">' +
+    '<p style="margin: 0 0 18px 0;">Estimados señores:</p>' +
+    '<p style="margin: 0 0 18px 0;">' +
+        'Se ha actualizado la siguiente tarea en el sistema TrackIT.' +
+    '</p>' +
+    '<hr style="border: 0; border-top: 1px solid #ddd; margin: 0 0 10px 0;" />' +
+    '<p style="font-size: 16px; margin: 0 0 18px 0;"><strong>Información de la tarea</strong></p>' +
+    '<p style="font-size: 14px; margin: 0 0 10px 0;"><strong>Título:</strong> ' +
+        ISNULL(@titulo, '') + '</p>' +
+    '<p style="font-size: 14px; margin: 0 0 10px 0;"><strong>Fecha de vencimiento:</strong> ' +
+        ISNULL(@fechaCaducidad, '') + '</p>' +
+    '<table width="100%" style="border-collapse: collapse; table-layout: auto; margin: 0 0 10px 0;">' +
+        '<tr>' +
+            '<td width="1%" style="font-size: 14px; white-space: nowrap; vertical-align: top; padding: 0 5px 10px 0;">' +
+                '<strong>Descripción:</strong>' +
+            '</td>' +
+            '<td style="font-size: 14px; vertical-align: top; padding: 0 0 10px 0; word-wrap: break-word; overflow-wrap: break-word;">' +
+                ISNULL(@descripcionHtml, '') +
+            '</td>' +
+        '</tr>' +
+    '</table>' +
+    '<hr style="border: 0; border-top: 1px solid #ddd; margin: 0 0 10px 0;" />' +
+    '<p style="font-size: 16px; margin: 0 0 18px 0;"><strong>Historial de anotaciones (' +
+        CONVERT(VARCHAR(10), @cantidadAnotaciones) + ')</strong></p>' +
+    @anotaciones;
 
-IF COALESCE(@para, '') <> ''
+SET @firma =
+    '<p style="font-size: 14px; margin: 0 0 10px 0;">' +
+        'Para dar seguimiento a su tarea, por favor dar clic en el siguiente enlace: ' +
+        '<a href="' + @urlTarea + '">clic aquí</a>' +
+    '</p>' +
+    '<p style="margin: 24px 0 0 0;">Atentamente,</p>' +
+    '<p style="margin: 0;">' +
+        '<strong>Gestión y Control de Servicios TI (TrackIT)</strong><br />' +
+        'Desarrollo GTIC – CESEL S.A.' +
+    '</p>';
+
+SET @final =
+    '<hr style="border: 0; border-top: 1px solid #ddd; margin: 18px 0 10px 0;" />' +
+    '<p style="font-size: 10px; color: #666; margin: 0 0 8px 0;">' +
+        'Nota: Esta comunicación ha sido generada automáticamente. Por favor, no responda a este correo. ' +
+        'Para cualquier consulta, contacte al personal de Desarrollo GTIC o ingrese una solicitud vía SAIR.' +
+    '</p>' +
+    '<p style="font-size: 10px; color: #666; margin: 0 0 8px 0;">' +
+        'CESEL S.A. – Av. José Gálvez Barrenechea 646, San Isidro, Lima – Perú. ' +
+        'Teléfono: (51-1) 7055000.' +
+    '</p>' +
+    '<p style="color: green; font-size: 11px; margin: 0 0 8px 0;">' +
+        'Antes de imprimir, piense en el medio ambiente.' +
+    '</p>' +
+    '<p style="font-size: 10px; color: #666; margin: 0;">' +
+        'Si usted no es destinatario y recibió este correo por error agradeceremos que proceda a borrarlo. ' +
+        'Por favor no copie, use ni divulgue su contenido. If you are not the intended recipient and receive this e-mail in error, please delete it. ' +
+        'Please do not copy, use or disclose its contents.' +
+    '</p>';
+
+SET @cadena = @cabecera + @firma + @final + '</div>';
+
+-- Prueba
+SET @email = 'jcontrerasn@cesel.com.pe';
+SET @copia = '';
+--SET @oculta = 'mzuniga@cesel.com.pe';
+SET @oculta = '';
+
+IF LEN(@cadena) > 0
 BEGIN
     EXEC msdb.dbo.sp_send_dbmail
         @profile_name = @ProfileMail,
-        @recipients = @para,
+        @recipients = @email,
         @copy_recipients = @copia,
+        @blind_copy_recipients = @oculta,
         @subject = @asunto,
-        @body = @tableHTML,
+        @body = @cadena,
         @body_format = 'HTML';
 END;
