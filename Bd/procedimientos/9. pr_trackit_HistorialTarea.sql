@@ -29,7 +29,7 @@ BEGIN
 		TH.IdHistorial,
 		TH.IdTarea,
 		TH.TipoEvento,
-		TU.NombreCompleto as Usuario,
+		COALESCE(TU.NombreCompleto, TH.Usuario) AS Usuario,
 		TH.FechaEvento,
 		TH.Descripcion,
 		TH.EstadoAnterior,
@@ -38,7 +38,9 @@ BEGIN
 		TH.CampoModificado,
 		TH.ValorAnterior,
 		TH.ValorNuevo
-	FROM dbo.TRACKIT_TareaHistorial TH INNER JOIN TS_USUARIO TU ON TH.Usuario = TU.Usuario
+	FROM dbo.TRACKIT_TareaHistorial TH
+	LEFT JOIN dbo.TS_USUARIO TU
+		ON TH.Usuario = TU.Usuario
 	WHERE TH.IdTarea = @PidTarea
 	ORDER BY TH.FechaEvento ASC, TH.IdHistorial ASC;
 END
