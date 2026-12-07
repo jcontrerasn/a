@@ -1,6 +1,6 @@
 USE [SM_PRUEBA]
 GO
-/****** Object:  StoredProcedure [dbo].[pr_trackit_ActualizarTareasVencidas]    Script Date: 3/12/2026 15:00:46 ******/
+/****** Object:  StoredProcedure [dbo].[pr_trackit_ActualizarTareasVencidas]    Script Date: 7/12/2026 17:02:32 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON

@@ -1,6 +1,6 @@
 USE [SM_PRUEBA]
 GO
-/****** Object:  StoredProcedure [dbo].[pr_trackit_ActualizarTareaAnotaciones]    Script Date: 25/11/2026 08:59:36 ******/
+/****** Object:  StoredProcedure [dbo].[pr_trackit_ActualizarTareaAnotaciones]    Script Date: 7/12/2026 17:02:23 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -128,6 +128,8 @@ BEGIN
         END;
 
         COMMIT TRANSACTION;
+
+		--------------------------------------INICIO CORREO--------------------------------------
 
         DECLARE @email NVARCHAR(MAX);
         DECLARE @copia NVARCHAR(MAX);
@@ -390,6 +392,8 @@ BEGIN
                 @body = @cadena,
                 @body_format = 'HTML';
         END;
+
+		--------------------------------------FIN CORREO--------------------------------------
 
         SELECT
             IdAnotacion,

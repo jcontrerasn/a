@@ -56,5 +56,16 @@ namespace TrackIT_backend.Services
                     .ToList()
             }).ToList();
         }
+
+        public Task GenerarAlertasVencimientoAsync(
+            System.DateTime? fechaSimulacion,
+            int? idTarea,
+            CancellationToken cancellationToken)
+        {
+            return repository.GenerarAlertasVencimientoAsync(
+                fechaSimulacion,
+                idTarea,
+                cancellationToken);
+        }
     }
 }

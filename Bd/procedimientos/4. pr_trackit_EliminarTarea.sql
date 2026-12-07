@@ -1,6 +1,6 @@
 USE [SM_PRUEBA]
 GO
-/****** Object:  StoredProcedure [dbo].[pr_trackit_EliminarTarea]    Script Date: 25/11/2026 09:04:56 ******/
+/****** Object:  StoredProcedure [dbo].[pr_trackit_EliminarTarea]    Script Date: 7/12/2026 17:02:42 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -70,6 +70,8 @@ BEGIN
         );
 
         COMMIT TRANSACTION;
+
+		--------------------------------------INICIO CORREO--------------------------------------
 
         DECLARE @email NVARCHAR(MAX);
         DECLARE @copia NVARCHAR(MAX);
@@ -275,6 +277,8 @@ BEGIN
                 @body = @cadena,
                 @body_format = 'HTML';
         END;
+
+		--------------------------------------FIN CORREO--------------------------------------
 
         SELECT
             @PidTarea AS IdTarea,

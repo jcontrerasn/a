@@ -1,6 +1,6 @@
 USE [SM_PRUEBA]
 GO
-/****** Object:  StoredProcedure [dbo].[pr_trackit_InsertarNuevaTarea]    Script Date: 4/12/2026 09:14:37 ******/
+/****** Object:  StoredProcedure [dbo].[pr_trackit_InsertarNuevaTarea]    Script Date: 7/12/2026 17:03:00 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -326,10 +326,10 @@ BEGIN
 		SET @copia = '';
 		SET @oculta = '';
 
-        -- Prueba
-		-- SET @email = 'jcontrerasn@cesel.com.pe';
-		-- SET @copia = '';
-		--SET @oculta = 'mzuniga@cesel.com.pe';
+		-- Prueba
+        -- SET @email = 'jcontrerasn@cesel.com.pe';
+        -- SET @copia = '';
+        -- SET @oculta = 'mzuniga@cesel.com.pe';
 
 		IF LEN(@cadena) > 0
 		BEGIN
@@ -345,7 +345,6 @@ BEGIN
 
 --------------------------------------FIN CORREO--------------------------------------
 
-        -- Primer resultado: tarea creada.
         SELECT
             IdTarea,
             CodigoTarea,
@@ -358,7 +357,6 @@ BEGIN
         FROM dbo.TRACKIT_Tareas
         WHERE IdTarea = @IdTarea;
 
-        -- Segundo resultado: usuarios involucrados registrados.
         SELECT
             IdTareaInvolucrado,
             IdTarea,

@@ -46,6 +46,40 @@ namespace TrackIT_backend.Controllers
             });
         }
 
+        // POST api/alertas/generar-vencimiento
+        [HttpPost]
+        [Route("generar-vencimiento")]
+        public async Task<IHttpActionResult> GenerarAlertasVencimiento(
+            GenerarAlertasVencimientoRequestDto request,
+            CancellationToken cancellationToken)
+        {
+            var fechaSimulacion = request == null
+                ? (System.DateTime?)null
+                : request.Fecha;
+            var idTarea = request == null
+                ? (int?)null
+                : request.IdTarea;
+
+            await alertaService.GenerarAlertasVencimientoAsync(
+                fechaSimulacion,
+                idTarea,
+                cancellationToken);
+
+            return Ok(new ApiResponse<object>
+            {
+                Status = (int)HttpStatusCode.OK,
+                Message = fechaSimulacion.HasValue
+                    ? "Alertas de vencimiento generadas usando la fecha de simulación."
+                    : "Alertas de vencimiento generadas usando la fecha actual.",
+                Data = new
+                {
+                    fecha = (fechaSimulacion ?? System.DateTime.Now).ToString(
+                        "yyyy-MM-dd"),
+                    idTarea = idTarea
+                }
+            });
+        }
+
         private static IAlertaService CrearServicio()
         {
             var connection = ConfigurationManager.ConnectionStrings[

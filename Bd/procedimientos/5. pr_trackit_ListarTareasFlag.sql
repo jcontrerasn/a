@@ -8,6 +8,7 @@ GO
 
 --exec [pr_trackit_ListarTareasFlag] 'otras', 'lrivera'
 --exec [pr_trackit_ListarTareasFlag] 'otras', 'mzuniga'
+--exec [pr_trackit_ListarTareasFlag] 'todas', 'jcontrerasn'
 
 ALTER PROCEDURE [dbo].[pr_trackit_ListarTareasFlag]
     @Pflag VARCHAR(20),
@@ -19,10 +20,10 @@ BEGIN
     SET @Pflag = LOWER(LTRIM(RTRIM(@Pflag)));
 
     IF NULLIF(@Pflag, '') IS NULL
-        OR @Pflag NOT IN ('creadas', 'asignadas', 'otras')
+        OR @Pflag NOT IN ('creadas', 'asignadas', 'otras', 'todas')
     BEGIN
         RAISERROR(
-            'El flag debe ser creadas, asignadas u otras.',
+            'El flag debe ser creadas, asignadas, otras o todas.',
             16,
             1);
         RETURN;
@@ -104,6 +105,15 @@ BEGIN
             WHERE TI.IdTarea = T.IdTarea
                 AND TI.Usuario = @Pusuario
         );
+    END
+    ELSE IF @Pflag = 'todas'
+    BEGIN
+        -- Flag todas: tareas activas creadas por el usuario.
+        INSERT INTO @TareasSeleccionadas (IdTarea)
+        SELECT T.IdTarea
+        FROM dbo.TRACKIT_Tareas T
+        WHERE T.Estado = 'Activa'
+            AND T.UsuarioCreador = @Pusuario;
     END
     ELSE
     BEGIN

@@ -137,6 +137,35 @@ namespace TrackIT_backend.Repositories
             }
         }
 
+        public async Task GenerarAlertasVencimientoAsync(
+            DateTime? fechaSimulacion,
+            int? idTarea,
+            CancellationToken cancellationToken)
+        {
+            using (var connection = new SqlConnection(connectionString))
+            using (var command = new SqlCommand(
+                "pr_trackit_GenerarAlertasVencimiento",
+                connection))
+            {
+                command.CommandType = CommandType.StoredProcedure;
+                command.CommandTimeout = 120;
+
+                command.Parameters.Add(
+                    "@PFechaSimulacion",
+                    SqlDbType.Date).Value = fechaSimulacion.HasValue
+                        ? (object)fechaSimulacion.Value.Date
+                        : DBNull.Value;
+                command.Parameters.Add(
+                    "@PIdTarea",
+                    SqlDbType.Int).Value = idTarea.HasValue
+                        ? (object)idTarea.Value
+                        : DBNull.Value;
+
+                await connection.OpenAsync(cancellationToken);
+                await command.ExecuteNonQueryAsync(cancellationToken);
+            }
+        }
+
         private static string LeerTexto(
             IDataRecord reader,
             string nombreColumna)

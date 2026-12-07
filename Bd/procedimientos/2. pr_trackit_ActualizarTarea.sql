@@ -1,6 +1,6 @@
 USE [SM_PRUEBA]
 GO
-/****** Object:  StoredProcedure [dbo].[pr_trackit_ActualizarTarea]    Script Date: 25/11/2026 08:59:23 ******/
+/****** Object:  StoredProcedure [dbo].[pr_trackit_ActualizarTarea]    Script Date: 7/12/2026 17:02:12 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -263,6 +263,8 @@ BEGIN
         END;
 
         COMMIT TRANSACTION;
+
+		--------------------------------------INICIO CORREO--------------------------------------
 
         DECLARE @email NVARCHAR(MAX);
         DECLARE @copia NVARCHAR(MAX);
@@ -534,7 +536,8 @@ BEGIN
                 @body_format = 'HTML';
         END;
 
-        -- Primer resultado: tarea actualizada.
+		--------------------------------------FIN CORREO--------------------------------------
+
         SELECT
             IdTarea,
 			CodigoTarea,
@@ -548,7 +551,6 @@ BEGIN
         FROM dbo.TRACKIT_Tareas
         WHERE IdTarea = @PidTarea;
 
-        -- Segundo resultado: involucrados actualizados.
         SELECT
             IdTareaInvolucrado,
             IdTarea,

@@ -337,10 +337,11 @@ namespace TrackIT_backend.Services
 
             if (flag != "creadas"
                 && flag != "asignadas"
-                && flag != "otras")
+                && flag != "otras"
+                && flag != "todas")
             {
                 throw new ArgumentException(
-                    "El flag debe ser 'creadas', 'asignadas' u 'otras'.",
+                    "El flag debe ser 'creadas', 'asignadas', 'otras' o 'todas'.",
                     "request");
             }
 

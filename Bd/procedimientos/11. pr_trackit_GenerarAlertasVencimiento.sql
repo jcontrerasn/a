@@ -1,9 +1,21 @@
+USE [SM_PRUEBA]
+GO
+/****** Object:  StoredProcedure [dbo].[pr_trackit_GenerarAlertasVencimiento]    Script Date: 7/12/2026 17:02:52 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
 ALTER PROCEDURE [dbo].[pr_trackit_GenerarAlertasVencimiento]
+    @PFechaSimulacion DATE = NULL,
+    @PIdTarea INT = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
 
-    DECLARE @Hoy DATE = CONVERT(DATE, GETDATE());
+    DECLARE @Hoy DATE = ISNULL(
+        @PFechaSimulacion,
+        CONVERT(DATE, GETDATE())
+    );
     DECLARE @IdTarea INT;
     DECLARE @TituloTarea NVARCHAR(120);
     DECLARE @Descripcion NVARCHAR(MAX);
@@ -34,10 +46,10 @@ BEGIN
 
     DECLARE @Destinatarios TABLE
     (
-        Usuario VARCHAR(100) NULL,
+        Usuario VARCHAR(100) NOT NULL,
         Correo VARCHAR(250) NOT NULL,
         TipoDestinatario VARCHAR(10) NOT NULL,
-        PRIMARY KEY (Correo, TipoDestinatario)
+        PRIMARY KEY (Usuario, TipoDestinatario)
     );
 
     DECLARE @AlertasProgramadas TABLE
@@ -82,6 +94,7 @@ BEGIN
         FROM dbo.TRACKIT_Tareas T WITH (NOLOCK)
         CROSS JOIN @AlertasProgramadas AP
         WHERE ISNULL(T.Estado, '') NOT IN ('Eliminada', 'Completada')
+            AND (@PIdTarea IS NULL OR T.IdTarea = @PIdTarea)
             AND DATEDIFF(DAY, @Hoy, T.FechaVencimiento) BETWEEN 0 AND 28
             AND DATEDIFF(DAY, @Hoy, T.FechaVencimiento) <= AP.DiasAntes
             AND CONVERT(DATE, T.FechaCreacion) <=
@@ -230,34 +243,23 @@ BEGIN
             TipoDestinatario
         )
         SELECT
-            MIN(TI.Usuario),
-            LTRIM(RTRIM(TU.Correo)),
-            'CC'
+            TI.Usuario,
+            MAX(LTRIM(RTRIM(TU.Correo))),
+            'PARA'
         FROM dbo.TRACKIT_TareaInvolucrados TI WITH (NOLOCK)
         INNER JOIN dbo.TS_USUARIO TU WITH (NOLOCK)
             ON TU.Usuario = TI.Usuario
         WHERE TI.IdTarea = @IdTarea
             AND TI.Usuario <> @UsuarioCreador
             AND NULLIF(LTRIM(RTRIM(TU.Correo)), '') IS NOT NULL
-            AND NOT EXISTS
-            (
-                SELECT 1
-                FROM @Destinatarios D
-                WHERE UPPER(D.Correo) = UPPER(LTRIM(RTRIM(TU.Correo)))
-            )
-        GROUP BY LTRIM(RTRIM(TU.Correo));
+        GROUP BY TI.Usuario;
 
-        SELECT TOP (1)
-            @Para = Correo
-        FROM @Destinatarios
-        WHERE TipoDestinatario = 'PARA';
-
-        SELECT @Copia = STUFF
+        SELECT @Para = STUFF
         (
             (
                 SELECT ';' + D.Correo
                 FROM @Destinatarios D
-                WHERE D.TipoDestinatario = 'CC'
+                WHERE D.TipoDestinatario = 'PARA'
                 ORDER BY D.Correo
                 FOR XML PATH(''), TYPE
             ).value('.', 'NVARCHAR(MAX)'),
@@ -266,28 +268,28 @@ BEGIN
             ''
         );
 
-        SET @Copia = NULLIF(@Copia, '');
+        SET @Copia = NULL;
 
         -- Prueba
-        SET @email = 'jcontrerasn@cesel.com.pe';
-        SET @Copia = '';
+        -- SET @email = 'jcontrerasn@cesel.com.pe';
+        -- SET @Copia = '';
 
-        DELETE FROM @Destinatarios;
+        -- DELETE FROM @Destinatarios;
 
-        INSERT INTO @Destinatarios
-        (
-            Usuario,
-            Correo,
-            TipoDestinatario
-        )
-        VALUES
-        (
-            NULL,
-            @email,
-            'PARA'
-        );
+        -- INSERT INTO @Destinatarios
+        -- (
+        --     Usuario,
+        --     Correo,
+        --     TipoDestinatario
+        -- )
+        -- VALUES
+        -- (
+        --     NULL,
+        --     @email,
+        --     'PARA'
+        -- );
 
-        SET @Para = @email;
+        -- SET @Para = @email;
 
         INSERT INTO dbo.TRACKIT_AlertaDestinatarios
         (
@@ -509,4 +511,3 @@ BEGIN
     DEALLOCATE CurTareas;
 
 END;
-GO

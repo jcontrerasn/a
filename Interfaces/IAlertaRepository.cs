@@ -9,5 +9,10 @@ namespace TrackIT_backend.Interfaces
     {
         Task<List<Alerta>> ObtenerHistorialAsync(
             CancellationToken cancellationToken);
+
+        Task GenerarAlertasVencimientoAsync(
+            System.DateTime? fechaSimulacion,
+            int? idTarea,
+            CancellationToken cancellationToken);
     }
 }

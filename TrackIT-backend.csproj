@@ -167,6 +167,7 @@
     <Compile Include="Dtos\RolResponseDto.cs" />
     <Compile Include="Dtos\AlertaDestinatarioResponseDto.cs" />
     <Compile Include="Dtos\AlertaResponseDto.cs" />
+    <Compile Include="Dtos\GenerarAlertasVencimientoRequestDto.cs" />
     <Compile Include="Entities\EntityBase.cs" />
     <Compile Include="Entities\TareaHistorial.cs" />
     <Compile Include="Entities\AnotacionTareaDetalle.cs" />
