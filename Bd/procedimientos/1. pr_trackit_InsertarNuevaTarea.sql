@@ -291,11 +291,45 @@ BEGIN
 
 		SET @cadena = @cabecera + @firma + @final + '</div>';
 
-		-- Prueba
-		SET @email = 'jcontrerasn@cesel.com.pe';
+		SELECT @email = STUFF
+		(
+			(
+				SELECT ';' + X.Correo
+				FROM
+				(
+					SELECT TOP (1)
+						TU.Usuario,
+						LTRIM(RTRIM(TU.Correo)) AS Correo
+					FROM dbo.TS_USUARIO TU WITH (NOLOCK)
+					WHERE TU.Usuario = LTRIM(RTRIM(@PusuarioCreador))
+						AND NULLIF(LTRIM(RTRIM(TU.Correo)), '') IS NOT NULL
+
+					UNION ALL
+
+					SELECT
+						I.Usuario,
+						LTRIM(RTRIM(TU.Correo)) AS Correo
+					FROM @Involucrados I
+					INNER JOIN dbo.TS_USUARIO TU WITH (NOLOCK)
+						ON TU.Usuario = I.Usuario
+					WHERE I.Usuario <> LTRIM(RTRIM(@PusuarioCreador))
+						AND NULLIF(LTRIM(RTRIM(TU.Correo)), '') IS NOT NULL
+				) X
+				ORDER BY X.Usuario, X.Correo
+				FOR XML PATH(''), TYPE
+			).value('.', 'NVARCHAR(MAX)'),
+			1,
+			1,
+			''
+		);
+
 		SET @copia = '';
-		--SET @oculta = 'mzuniga@cesel.com.pe';
 		SET @oculta = '';
+
+        -- Prueba
+		-- SET @email = 'jcontrerasn@cesel.com.pe';
+		-- SET @copia = '';
+		--SET @oculta = 'mzuniga@cesel.com.pe';
 
 		IF LEN(@cadena) > 0
 		BEGIN
@@ -308,7 +342,6 @@ BEGIN
 				@body = @cadena,
 				@body_format = 'HTML';
 		END;
-		select * from TS_USUARIO
 
 --------------------------------------FIN CORREO--------------------------------------
 
