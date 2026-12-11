@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Configuration;
+using System.Linq;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Web.Http;
 using TrackIT_backend.Dtos;
+using TrackIT_backend.Hubs;
 using TrackIT_backend.Interfaces;
 using TrackIT_backend.Repositories;
 using TrackIT_backend.Services;
@@ -38,6 +40,9 @@ namespace TrackIT_backend.Controllers
         {
             try
             {
+                var tareaAnterior = await tareaService.ObtenerDetallePorIdAsync(
+                    idTarea, cancellationToken);
+
                 var tarea = await tareaService.ActualizarAsync(
                     idTarea, request, cancellationToken);
 
@@ -50,6 +55,11 @@ namespace TrackIT_backend.Controllers
                         Data = null
                     });
                 }
+
+                TareaHub.NotificarTareaActualizada(
+                    tarea,
+                    "actualizada",
+                    ObtenerUsuariosDeDetalle(tareaAnterior));
 
                 return Ok(new ApiResponse<TareaResponseDto>
                 {
@@ -79,6 +89,9 @@ namespace TrackIT_backend.Controllers
         {
             try
             {
+                var tarea = await tareaService.ObtenerDetallePorIdAsync(
+                    idTarea, cancellationToken);
+
                 var eliminado = await tareaService.EliminarAsync(
                     idTarea, usuario, cancellationToken);
 
@@ -91,6 +104,10 @@ namespace TrackIT_backend.Controllers
                         Data = null
                     });
                 }
+
+                TareaHub.NotificarTareaEliminada(
+                    idTarea,
+                    ObtenerUsuariosDeDetalle(tarea));
 
                 return Ok(new ApiResponse<object>
                 {
@@ -209,6 +226,8 @@ namespace TrackIT_backend.Controllers
                     });
                 }
 
+                TareaHub.NotificarAnotacionAgregada(anotacion);
+
                 return Content(HttpStatusCode.Created,
                     new ApiResponse<AnotacionTareaResponseDto>
                     {
@@ -240,6 +259,8 @@ namespace TrackIT_backend.Controllers
                 var tarea = await tareaService.CrearAsync(
                     request,
                     cancellationToken);
+
+                TareaHub.NotificarTareaActualizada(tarea, "creada");
 
                 return Content(HttpStatusCode.Created,
                     new ApiResponse<TareaResponseDto>
@@ -307,6 +328,31 @@ namespace TrackIT_backend.Controllers
 
             return new TareaService(
                 new SqlTareaRepository(connection.ConnectionString));
+        }
+
+        private static IEnumerable<string> ObtenerUsuariosDeDetalle(
+            TareaDetalleResponseDto tarea)
+        {
+            if (tarea == null)
+            {
+                return new List<string>();
+            }
+
+            var usuarios = new List<string>();
+
+            if (!string.IsNullOrWhiteSpace(tarea.UsuarioCreador))
+            {
+                usuarios.Add(tarea.UsuarioCreador);
+            }
+
+            if (tarea.UsuariosAsignados != null)
+            {
+                usuarios.AddRange(tarea.UsuariosAsignados
+                    .Where(usuario => usuario != null)
+                    .Select(usuario => usuario.Usuario));
+            }
+
+            return usuarios;
         }
     }
 }
