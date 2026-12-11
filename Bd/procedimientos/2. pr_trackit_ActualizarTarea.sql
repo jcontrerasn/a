@@ -334,7 +334,7 @@ BEGIN
         (
             SELECT
                 '<div style="margin-bottom: 10px;">' +
-                '<p style="font-size: 14px; margin: 0;">' +
+                '<div style="font-size: 14px; margin: 0;">' +
                     '&#8226;&nbsp;' +
                     '<strong>' +
                     CASE H.CampoModificado
@@ -346,35 +346,135 @@ BEGIN
                         ELSE H.CampoModificado
                     END +
                     ':</strong><br />' +
-                    '<span style="display: inline-block; padding-left: 14px;">Valor anterior: ' +
+                    '<div>-> Valor anterior:</div>' +
+                    '<div style="padding-left: 14px;">' +
                     ISNULL
                     (
                         CASE
                             WHEN H.CampoModificado = 'FechaVencimiento'
                                  AND NULLIF(H.ValorAnterior, '') IS NOT NULL
                             THEN CONVERT(VARCHAR(10), CONVERT(DATE, H.ValorAnterior, 23), 103)
-                            ELSE H.ValorAnterior
+                            ELSE DH.ValorAnteriorHtml
                         END,
                         '(vacío)'
                     ) +
-                    '</span>' +
-                    '<br /><span style="display: inline-block; padding-left: 14px;">Valor actualizado: ' +
+                    '</div>' +
+                    '<div style="margin-top: 6px;">-> Valor actualizado:</div>' +
+                    '<div style="padding-left: 14px;">' +
                     ISNULL
                     (
                         CASE
                             WHEN H.CampoModificado = 'FechaVencimiento'
                                  AND NULLIF(H.ValorNuevo, '') IS NOT NULL
                             THEN CONVERT(VARCHAR(10), CONVERT(DATE, H.ValorNuevo, 23), 103)
-                            ELSE H.ValorNuevo
+                            ELSE DH.ValorNuevoHtml
                         END,
                         '(vacío)'
                     ) +
-                    '</span>' +
-                '</p>' +
+                    '</div>' +
+                '</div>' +
                 '</div>'
             FROM dbo.TRACKIT_TareaHistorial H WITH (NOLOCK)
             INNER JOIN @HistorialActualizacion HA
                 ON HA.IdHistorial = H.IdHistorial
+            CROSS APPLY
+            (
+                SELECT
+                    CASE
+                        WHEN H.CampoModificado = 'Descripcion' THEN
+                            REPLACE
+                            (
+                                REPLACE
+                                (
+                                    REPLACE
+                                    (
+                                        REPLACE
+                                        (
+                                            REPLACE
+                                            (
+                                                ISNULL(H.ValorAnterior, N''),
+                                                CHAR(9),
+                                                N'&nbsp;&nbsp;&nbsp;&nbsp;'
+                                            ),
+                                            N'&#x9;',
+                                            N'&nbsp;&nbsp;&nbsp;&nbsp;'
+                                        ),
+                                        N'&#9;',
+                                        N'&nbsp;&nbsp;&nbsp;&nbsp;'
+                                    ),
+                                    CHAR(13) + CHAR(10),
+                                    N'<br />'
+                                ),
+                                CHAR(10),
+                                N'<br />'
+                            )
+                        ELSE H.ValorAnterior
+                    END AS ValorAnteriorConSaltos,
+                    CASE
+                        WHEN H.CampoModificado = 'Descripcion' THEN
+                            REPLACE
+                            (
+                                REPLACE
+                                (
+                                    REPLACE
+                                    (
+                                        REPLACE
+                                        (
+                                            REPLACE
+                                            (
+                                                ISNULL(H.ValorNuevo, N''),
+                                                CHAR(9),
+                                                N'&nbsp;&nbsp;&nbsp;&nbsp;'
+                                            ),
+                                            N'&#x9;',
+                                            N'&nbsp;&nbsp;&nbsp;&nbsp;'
+                                        ),
+                                        N'&#9;',
+                                        N'&nbsp;&nbsp;&nbsp;&nbsp;'
+                                    ),
+                                    CHAR(13) + CHAR(10),
+                                    N'<br />'
+                                ),
+                                CHAR(10),
+                                N'<br />'
+                            )
+                        ELSE H.ValorNuevo
+                    END AS ValorNuevoConSaltos
+            ) DH0
+            CROSS APPLY
+            (
+                SELECT
+                    CASE
+                        WHEN H.CampoModificado = 'Descripcion' THEN
+                            REPLACE
+                            (
+                                REPLACE
+                                (
+                                    DH0.ValorAnteriorConSaltos,
+                                    N'<p>',
+                                    N'<p style="margin: 6px 0;">'
+                                ),
+                                N'<P>',
+                                N'<p style="margin: 6px 0;">'
+                            )
+                        ELSE DH0.ValorAnteriorConSaltos
+                    END AS ValorAnteriorHtml,
+                    CASE
+                        WHEN H.CampoModificado = 'Descripcion' THEN
+                            REPLACE
+                            (
+                                REPLACE
+                                (
+                                    DH0.ValorNuevoConSaltos,
+                                    N'<p>',
+                                    N'<p style="margin: 6px 0;">'
+                                ),
+                                N'<P>',
+                                N'<p style="margin: 6px 0;">'
+                            )
+                        ELSE DH0.ValorNuevoConSaltos
+                    END AS ValorNuevoHtml
+            ) DH
             WHERE H.CampoModificado IS NOT NULL
             ORDER BY H.IdHistorial
             FOR XML PATH(''), TYPE
@@ -405,15 +505,43 @@ BEGIN
                         ''
                     ) +
                 '</p>' +
-                '<p style="font-size: 14px; margin: 0; padding-left: 14px;">' +
+                '<div style="font-size: 14px; margin: 0; padding-left: 14px;">' +
                     REPLACE
                     (
-                        REPLACE(ISNULL(CONVERT(NVARCHAR(MAX), TA.Comentario), ''),
-                            CHAR(13) + CHAR(10), '<br />'),
-                        CHAR(10),
-                        '<br />'
+                        REPLACE
+                        (
+                            REPLACE
+                            (
+                                REPLACE
+                                (
+                                    REPLACE
+                                    (
+                                        REPLACE
+                                        (
+                                            REPLACE(
+                                                ISNULL(CONVERT(NVARCHAR(MAX), TA.Comentario), ''),
+                                                CHAR(9),
+                                                '&nbsp;&nbsp;&nbsp;&nbsp;'
+                                            ),
+                                            '&#x9;',
+                                            '&nbsp;&nbsp;&nbsp;&nbsp;'
+                                        ),
+                                        '&#9;',
+                                        '&nbsp;&nbsp;&nbsp;&nbsp;'
+                                    ),
+                                    CHAR(13) + CHAR(10),
+                                    '<br />'
+                                ),
+                                CHAR(10),
+                                '<br />'
+                            ),
+                            '<p>',
+                            '<p style="margin: 6px 0;">'
+                        ),
+                        '<P>',
+                        '<p style="margin: 6px 0;">'
                     ) +
-                '</p>' +
+                '</div>' +
                 CASE
                     WHEN TA.EsComentarioCierre = 1 THEN
                         '<p style="font-size: 14px; margin: 6px 0 0 0; padding-left: 14px;">' +
@@ -451,7 +579,7 @@ BEGIN
             '<div style="font-size: 14px; margin: 0 0 6px 0;">' +
                 '<strong>Descripción:</strong>' +
             '</div>' +
-            '<div style="font-size: 14px; margin: 0 0 10px 0; word-wrap: break-word; overflow-wrap: break-word;">' +
+            '<div style="font-size: 14px; margin: 0 0 10px 14px; word-wrap: break-word; overflow-wrap: break-word;">' +
                 ISNULL(@descripcionHtml, '') +
             '</div>' +
             '<hr style="border: 0; border-top: 1px solid #ddd; margin: 0 0 10px 0;" />' +

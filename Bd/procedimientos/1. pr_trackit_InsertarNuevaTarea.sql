@@ -267,7 +267,7 @@ BEGIN
 			'<div style="font-size: 14px; margin: 0 0 6px 0;">' +
 				'<strong>Descripción:</strong>' +
 			'</div>' +
-			'<div style="font-size: 14px; margin: 0 0 10px 0; word-wrap: break-word; overflow-wrap: break-word;">' +
+			'<div style="font-size: 14px; margin: 0 0 10px 14px; word-wrap: break-word; overflow-wrap: break-word;">' +
 				ISNULL(@descripcionHtml, '') +
 			'</div>' +
 			'<hr style="border: 0; border-top: 1px solid #ddd; margin: 0 0 10px 0;" />';

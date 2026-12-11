@@ -348,9 +348,38 @@ BEGIN
 
             SET @DescripcionHtml = REPLACE
             (
-                REPLACE(ISNULL(@Descripcion, N''), CHAR(13) + CHAR(10), '<br />'),
-                CHAR(10),
-                '<br />'
+                REPLACE
+                (
+                    REPLACE
+                    (
+                        REPLACE
+                        (
+                            ISNULL(@Descripcion, N''),
+                            CHAR(9),
+                            N'&nbsp;&nbsp;&nbsp;&nbsp;'
+                        ),
+                        N'&#x9;',
+                        N'&nbsp;&nbsp;&nbsp;&nbsp;'
+                    ),
+                    N'&#9;',
+                    N'&nbsp;&nbsp;&nbsp;&nbsp;'
+                ),
+                CHAR(13) + CHAR(10),
+                N'<br />'
+            );
+
+            SET @DescripcionHtml = REPLACE
+            (
+                REPLACE(@DescripcionHtml, CHAR(10), N'<br />'),
+                N'<p>',
+                N'<p style="margin: 6px 0;">'
+            );
+
+            SET @DescripcionHtml = REPLACE
+            (
+                @DescripcionHtml,
+                N'<P>',
+                N'<p style="margin: 6px 0;">'
             );
 
             SELECT @CantidadAnotaciones = COUNT(*)
@@ -367,15 +396,43 @@ BEGIN
                         ' - ' +
                         COALESCE(NULLIF(TU.NombreCompleto, ''), TA.UsuarioAutor) +
                     '</p>' +
-                    '<p style="font-size: 14px; margin: 0; padding-left: 14px;">' +
+                    '<div style="font-size: 14px; margin: 0; padding-left: 14px;">' +
                         REPLACE
                         (
-                            REPLACE(ISNULL(CONVERT(NVARCHAR(MAX), TA.Comentario), ''),
-                                CHAR(13) + CHAR(10), '<br />'),
-                            CHAR(10),
-                            '<br />'
+                            REPLACE
+                            (
+                                REPLACE
+                                (
+                                    REPLACE
+                                    (
+                                        REPLACE
+                                        (
+                                            REPLACE
+                                            (
+                                                REPLACE(
+                                                    ISNULL(CONVERT(NVARCHAR(MAX), TA.Comentario), ''),
+                                                    CHAR(9),
+                                                    N'&nbsp;&nbsp;&nbsp;&nbsp;'
+                                                ),
+                                                N'&#x9;',
+                                                N'&nbsp;&nbsp;&nbsp;&nbsp;'
+                                            ),
+                                            N'&#9;',
+                                            N'&nbsp;&nbsp;&nbsp;&nbsp;'
+                                        ),
+                                        CHAR(13) + CHAR(10),
+                                        N'<br />'
+                                    ),
+                                    CHAR(10),
+                                    N'<br />'
+                                ),
+                                N'<p>',
+                                N'<p style="margin: 6px 0;">'
+                            ),
+                            N'<P>',
+                            N'<p style="margin: 6px 0;">'
                         ) +
-                    '</p>' +
+                    N'</div>' +
                     CASE
                         WHEN TA.EsComentarioCierre = 1 THEN
                             '<p style="font-size: 14px; margin: 6px 0 0 0; padding-left: 14px;">' +
@@ -413,16 +470,12 @@ BEGIN
                     ISNULL(@TituloTarea, N'') + N'</p>' +
                 N'<p style="font-size: 14px; margin: 0 0 10px 0;"><strong>Fecha de vencimiento:</strong> ' +
                     CONVERT(NVARCHAR(10), @FechaVencimiento, 103) + N'</p>' +
-                N'<table width="100%" style="border-collapse: collapse; table-layout: auto; margin: 0 0 10px 0;">' +
-                    N'<tr>' +
-                        N'<td width="1%" style="font-size: 14px; white-space: nowrap; vertical-align: top; padding: 0 5px 10px 0;">' +
-                            N'<strong>Descripción:</strong>' +
-                        N'</td>' +
-                        N'<td style="font-size: 14px; vertical-align: top; padding: 0 0 10px 0; word-wrap: break-word; overflow-wrap: break-word;">' +
-                            @DescripcionHtml +
-                        N'</td>' +
-                    N'</tr>' +
-                N'</table>' +
+                N'<div style="font-size: 14px; margin: 0 0 6px 0;">' +
+                    N'<strong>Descripción:</strong>' +
+                N'</div>' +
+                N'<div style="font-size: 14px; margin: 0 0 10px 14px; word-wrap: break-word; overflow-wrap: break-word;">' +
+                    @DescripcionHtml +
+                N'</div>' +
                 N'<hr style="border: 0; border-top: 1px solid #ddd; margin: 18px 0 10px 0;" />' +
                 N'<p style="font-size: 16px; margin: 0 0 18px 0;"><strong>Historial de anotaciones (' +
                     CONVERT(NVARCHAR(10), @CantidadAnotaciones) + N')</strong></p>' +

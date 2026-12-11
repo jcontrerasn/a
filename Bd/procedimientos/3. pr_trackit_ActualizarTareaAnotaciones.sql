@@ -177,16 +177,74 @@ BEGIN
 
         SET @descripcionHtml = REPLACE
         (
-            REPLACE(@descripcion, CHAR(13) + CHAR(10), '<br />'),
-            CHAR(10),
+            REPLACE
+            (
+                REPLACE
+                (
+                    REPLACE
+                    (
+                        @descripcion,
+                        CHAR(9),
+                        '&nbsp;&nbsp;&nbsp;&nbsp;'
+                    ),
+                    '&#x9;',
+                    '&nbsp;&nbsp;&nbsp;&nbsp;'
+                ),
+                '&#9;',
+                '&nbsp;&nbsp;&nbsp;&nbsp;'
+            ),
+            CHAR(13) + CHAR(10),
+            '<br />'
+        );
+
+        SET @descripcionHtml = REPLACE
+        (
+            REPLACE(@descripcionHtml, CHAR(10), '<br />'),
+            '<p>',
+            '<p style="margin: 6px 0;">'
+        );
+
+        SET @descripcionHtml = REPLACE
+        (
+            @descripcionHtml,
+            '<P>',
+            '<p style="margin: 6px 0;">'
+        );
+
+        SET @comentarioNuevaHtml = REPLACE
+        (
+            REPLACE
+            (
+                REPLACE
+                (
+                    REPLACE
+                    (
+                        @comentarioNueva,
+                        CHAR(9),
+                        '&nbsp;&nbsp;&nbsp;&nbsp;'
+                    ),
+                    '&#x9;',
+                    '&nbsp;&nbsp;&nbsp;&nbsp;'
+                ),
+                '&#9;',
+                '&nbsp;&nbsp;&nbsp;&nbsp;'
+            ),
+            CHAR(13) + CHAR(10),
             '<br />'
         );
 
         SET @comentarioNuevaHtml = REPLACE
         (
-            REPLACE(@comentarioNueva, CHAR(13) + CHAR(10), '<br />'),
-            CHAR(10),
-            '<br />'
+            REPLACE(@comentarioNuevaHtml, CHAR(10), '<br />'),
+            '<p>',
+            '<p style="margin: 6px 0;">'
+        );
+
+        SET @comentarioNuevaHtml = REPLACE
+        (
+            @comentarioNuevaHtml,
+            '<P>',
+            '<p style="margin: 6px 0;">'
         );
 
         SET @asunto = 'Tarea: ' + ISNULL(@titulo, '');
@@ -199,9 +257,9 @@ BEGIN
                 ISNULL(FORMAT(@fechaNueva, 'dd/MM/yyyy hh:mm tt'), '') +
                 ' - ' + ISNULL(@nombreUsuarioNueva, '') +
             '</p>' +
-            '<p style="font-size: 14px; margin: 0;">' +
+            '<div style="font-size: 14px; margin: 0 0 0 14px;">' +
                 ISNULL(@comentarioNuevaHtml, '') +
-            '</p>' +
+            '</div>' +
             '</div>';
 
         SET @nuevaAnotacionHtml = ISNULL
@@ -224,15 +282,43 @@ BEGIN
                     ' - ' +
                     COALESCE(NULLIF(TU.NombreCompleto, ''), TA.UsuarioAutor) +
                 '</p>' +
-                '<p style="font-size: 14px; margin: 0; padding-left: 14px;">' +
+                '<div style="font-size: 14px; margin: 0; padding-left: 14px;">' +
                     REPLACE
                     (
-                        REPLACE(ISNULL(CONVERT(NVARCHAR(MAX), TA.Comentario), ''),
-                            CHAR(13) + CHAR(10), '<br />'),
-                        CHAR(10),
-                        '<br />'
+                        REPLACE
+                        (
+                            REPLACE
+                            (
+                                REPLACE
+                                (
+                                    REPLACE
+                                    (
+                                        REPLACE
+                                        (
+                                            REPLACE(
+                                                ISNULL(CONVERT(NVARCHAR(MAX), TA.Comentario), ''),
+                                                CHAR(9),
+                                                '&nbsp;&nbsp;&nbsp;&nbsp;'
+                                            ),
+                                            '&#x9;',
+                                            '&nbsp;&nbsp;&nbsp;&nbsp;'
+                                        ),
+                                        '&#9;',
+                                        '&nbsp;&nbsp;&nbsp;&nbsp;'
+                                    ),
+                                    CHAR(13) + CHAR(10),
+                                    '<br />'
+                                ),
+                                CHAR(10),
+                                '<br />'
+                            ),
+                            '<p>',
+                            '<p style="margin: 6px 0;">'
+                        ),
+                        '<P>',
+                        '<p style="margin: 6px 0;">'
                     ) +
-                '</p>' +
+                '</div>' +
                 CASE
                     WHEN TA.EsComentarioCierre = 1 THEN
                         '<p style="font-size: 14px; margin: 6px 0 0 0; padding-left: 14px;">' +
@@ -272,16 +358,12 @@ BEGIN
                 ISNULL(@titulo, '') + '</p>' +
             '<p style="font-size: 14px; margin: 0 0 10px 0;"><strong>Fecha de vencimiento:</strong> ' +
                 ISNULL(@fechaCaducidad, '') + '</p>' +
-            '<table width="100%" style="border-collapse: collapse; table-layout: auto; margin: 0 0 10px 0;">' +
-                '<tr>' +
-                    '<td width="1%" style="font-size: 14px; white-space: nowrap; vertical-align: top; padding: 0 5px 10px 0;">' +
-                        '<strong>Descripción:</strong>' +
-                    '</td>' +
-                    '<td style="font-size: 14px; vertical-align: top; padding: 0 0 10px 0; word-wrap: break-word; overflow-wrap: break-word;">' +
-                        ISNULL(@descripcionHtml, '') +
-                    '</td>' +
-                '</tr>' +
-            '</table>' +
+            '<div style="font-size: 14px; margin: 0 0 6px 0;">' +
+                '<strong>Descripción:</strong>' +
+            '</div>' +
+            '<div style="font-size: 14px; margin: 0 0 10px 14px; word-wrap: break-word; overflow-wrap: break-word;">' +
+                ISNULL(@descripcionHtml, '') +
+            '</div>' +
             '<hr style="border: 0; border-top: 1px solid #ddd; margin: 0 0 10px 0;" />' +
             '<p style="font-size: 16px; margin: 0 0 18px 0;"><strong>' +
                 CASE
