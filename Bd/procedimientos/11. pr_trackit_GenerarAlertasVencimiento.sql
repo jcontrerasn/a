@@ -29,11 +29,11 @@ BEGIN
     DECLARE @Omitir BIT;
     DECLARE @EstadoAlerta VARCHAR(20);
     DECLARE @ErrorDetalle NVARCHAR(2000);
-    DECLARE @Para NVARCHAR(MAX);
-    DECLARE @Copia NVARCHAR(MAX);
     DECLARE @email NVARCHAR(MAX);
-    DECLARE @Asunto NVARCHAR(250);
-    DECLARE @Cuerpo NVARCHAR(MAX);
+    DECLARE @copia NVARCHAR(MAX);
+    DECLARE @oculta NVARCHAR(MAX);
+    DECLARE @asunto NVARCHAR(250);
+    DECLARE @cadena NVARCHAR(MAX);
     DECLARE @DescripcionHtml NVARCHAR(MAX);
     DECLARE @Anotaciones NVARCHAR(MAX);
     DECLARE @CantidadAnotaciones INT;
@@ -115,7 +115,7 @@ BEGIN
 
     WHILE @@FETCH_STATUS = 0
     BEGIN
-        SET @Asunto = N'Alerta de vencimiento: ' + ISNULL(@TituloTarea, N'');
+        SET @asunto = N'Alerta de vencimiento: ' + ISNULL(@TituloTarea, N'');
         SET @Omitir = 0;
         SET @IdAlerta = NULL;
         SET @EstadoAlerta = NULL;
@@ -154,7 +154,7 @@ BEGIN
                         @IdTarea,
                         @TipoAlerta,
                         @TituloTarea,
-                        @Asunto,
+                        @asunto,
                         @UsuarioCreador,
                         'PENDIENTE'
                     );
@@ -165,7 +165,7 @@ BEGIN
                 BEGIN
                     UPDATE dbo.TRACKIT_Alertas
                     SET TituloTarea = @TituloTarea,
-                        Asunto = @Asunto,
+                        Asunto = @asunto,
                         UsuarioCreador = @UsuarioCreador,
                         EstadoEnvio = 'PENDIENTE',
                         FechaEncolada = NULL,
@@ -219,8 +219,9 @@ BEGIN
         END;
 
         DELETE FROM @Destinatarios;
-        SET @Para = NULL;
-        SET @Copia = NULL;
+        SET @email = NULL;
+        SET @copia = NULL;
+        SET @oculta = NULL;
 
         INSERT INTO @Destinatarios
         (
@@ -254,7 +255,7 @@ BEGIN
             AND NULLIF(LTRIM(RTRIM(TU.Correo)), '') IS NOT NULL
         GROUP BY TI.Usuario;
 
-        SELECT @Para = STUFF
+        SELECT @email = STUFF
         (
             (
                 SELECT ';' + D.Correo
@@ -268,11 +269,13 @@ BEGIN
             ''
         );
 
-        SET @Copia = NULL;
+        SET @copia = NULL;
+        SET @oculta = NULL;
 
         -- Prueba
         -- SET @email = 'jcontrerasn@cesel.com.pe';
-        -- SET @Copia = '';
+        -- SET @copia = '';
+        -- SET @oculta = '';
 
         -- DELETE FROM @Destinatarios;
 
@@ -289,7 +292,7 @@ BEGIN
         --     'PARA'
         -- );
 
-        -- SET @Para = @email;
+        -- SET @email = 'jcontrerasn@cesel.com.pe';
 
         INSERT INTO dbo.TRACKIT_AlertaDestinatarios
         (
@@ -307,7 +310,7 @@ BEGIN
             'PENDIENTE'
         FROM @Destinatarios D;
 
-        IF NULLIF(@Para, '') IS NULL
+        IF NULLIF(@email, '') IS NULL
         BEGIN
             SET @ErrorDetalle = N'El usuario creador no tiene un correo registrado.';
 
@@ -398,7 +401,7 @@ BEGIN
             SET @UrlTarea = N'http://bdserver01/TrackIT/tareas/' +
                 CONVERT(NVARCHAR(20), @IdTarea);
 
-            SET @Cuerpo =
+            SET @cadena =
                 N'<div style="font-family: Arial, sans-serif; font-size: 14px; color: #222;">' +
                 N'<p style="margin: 0 0 18px 0;">Estimados señores:</p>' +
                 N'<p style="margin: 0 0 18px 0;">' +
@@ -456,10 +459,11 @@ BEGIN
             BEGIN TRY
                 EXEC msdb.dbo.sp_send_dbmail
                     @profile_name = @ProfileMail,
-                    @recipients = @Para,
-                    @copy_recipients = @Copia,
-                    @subject = @Asunto,
-                    @body = @Cuerpo,
+                    @recipients = @email,
+                    @copy_recipients = @copia,
+                    @blind_copy_recipients = @oculta,
+                    @subject = @asunto,
+                    @body = @cadena,
                     @body_format = 'HTML';
 
                 UPDATE dbo.TRACKIT_Alertas

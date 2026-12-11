@@ -140,8 +140,6 @@
     <Compile Include="Controllers\TrackItemsController.cs" />
     <Compile Include="Controllers\TareasController.cs" />
     <Compile Include="Controllers\UsuariosController.cs" />
-    <Compile Include="Controllers\UsuariosRolesController.cs" />
-    <Compile Include="Controllers\RolesController.cs" />
     <Compile Include="Controllers\AlertasController.cs" />
     <Compile Include="Controllers\AuthController.cs" />
     <Compile Include="Dtos\ApiResponse.cs" />
@@ -161,10 +159,6 @@
     <Compile Include="Dtos\PersonalTrackItResponseDto.cs" />
     <Compile Include="Dtos\LoginRequestDto.cs" />
     <Compile Include="Dtos\LoginResponseDto.cs" />
-    <Compile Include="Dtos\UsuarioRolResponseDto.cs" />
-    <Compile Include="Dtos\ActualizarUsuarioRolRequestDto.cs" />
-    <Compile Include="Dtos\CrearUsuarioRolRequestDto.cs" />
-    <Compile Include="Dtos\RolResponseDto.cs" />
     <Compile Include="Dtos\AlertaDestinatarioResponseDto.cs" />
     <Compile Include="Dtos\AlertaResponseDto.cs" />
     <Compile Include="Dtos\GenerarAlertasVencimientoRequestDto.cs" />
@@ -178,8 +172,6 @@
     <Compile Include="Entities\TrackItem.cs" />
     <Compile Include="Entities\Usuario.cs" />
     <Compile Include="Entities\UsuarioAsignadoDetalle.cs" />
-    <Compile Include="Entities\UsuarioRol.cs" />
-    <Compile Include="Entities\Rol.cs" />
     <Compile Include="Entities\Alerta.cs" />
     <Compile Include="Entities\AlertaDestinatario.cs" />
     <Compile Include="Global.asax.cs">
@@ -188,15 +180,11 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Repositories\InMemoryTrackItemRepository.cs" />
     <Compile Include="Repositories\SqlUsuarioRepository.cs" />
-    <Compile Include="Repositories\SqlUsuarioRolRepository.cs" />
-    <Compile Include="Repositories\SqlRolRepository.cs" />
     <Compile Include="Repositories\SqlAlertaRepository.cs" />
     <Compile Include="Repositories\SqlTareaRepository.cs" />
     <Compile Include="Services\TareaService.cs" />
     <Compile Include="Services\TrackItemService.cs" />
     <Compile Include="Services\UsuarioService.cs" />
-    <Compile Include="Services\UsuarioRolService.cs" />
-    <Compile Include="Services\RolService.cs" />
     <Compile Include="Services\AlertaService.cs" />
     <Compile Include="Services\AutenticacionService.cs" />
     <Compile Include="Interfaces\IRepository.cs" />
@@ -205,10 +193,6 @@
     <Compile Include="Interfaces\ITareaRepository.cs" />
     <Compile Include="Interfaces\ITareaService.cs" />
     <Compile Include="Interfaces\IUsuarioRepository.cs" />
-    <Compile Include="Interfaces\IUsuarioRolRepository.cs" />
-    <Compile Include="Interfaces\IUsuarioRolService.cs" />
-    <Compile Include="Interfaces\IRolRepository.cs" />
-    <Compile Include="Interfaces\IRolService.cs" />
     <Compile Include="Interfaces\IAlertaRepository.cs" />
     <Compile Include="Interfaces\IAlertaService.cs" />
     <Compile Include="Interfaces\IUsuarioService.cs" />

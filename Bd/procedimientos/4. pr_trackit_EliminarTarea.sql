@@ -1,6 +1,6 @@
 USE [SM_PRUEBA]
 GO
-/****** Object:  StoredProcedure [dbo].[pr_trackit_EliminarTarea]    Script Date: 7/12/2026 17:02:42 ******/
+/****** Object:  StoredProcedure [dbo].[pr_trackit_EliminarTarea]    Script Date: 10/12/2026 08:00:06 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -13,12 +13,6 @@ AS
 BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT ON;
-
-    IF @PidTarea IS NULL OR @PidTarea <= 0
-        THROW 50023, 'El Id de la tarea debe ser mayor que cero.', 1;
-
-    IF NULLIF(LTRIM(RTRIM(@PusuarioCreador)), '') IS NULL
-        THROW 50024, 'El usuario creador es obligatorio.', 1;
 
     BEGIN TRY
         BEGIN TRANSACTION;

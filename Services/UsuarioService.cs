@@ -64,7 +64,8 @@ namespace TrackIT_backend.Services
             {
                 Usuario = usuario.UsuarioNombre,
                 NombreCompleto = usuario.NombreCompleto,
-                Area = usuario.Area
+                Area = usuario.Area,
+                Correo = usuario.Correo
             }).ToList();
         }
 

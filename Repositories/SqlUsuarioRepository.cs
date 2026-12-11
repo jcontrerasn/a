@@ -88,7 +88,8 @@ namespace TrackIT_backend.Repositories
                             NombreCompleto = LeerTexto(
                                 reader,
                                 "NombreCompleto"),
-                            Area = LeerTexto(reader, "Area")
+                            Area = LeerTexto(reader, "Area"),
+                            Correo = LeerTexto(reader, "Correo")
                         });
                     }
 

@@ -1,6 +1,6 @@
 USE [SM_PRUEBA]
 GO
-/****** Object:  StoredProcedure [dbo].[pr_trackit_InsertarNuevaTarea]    Script Date: 7/12/2026 17:03:00 ******/
+/****** Object:  StoredProcedure [dbo].[pr_trackit_InsertarNuevaTarea]    Script Date: 10/12/2026 07:47:47 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -15,18 +15,6 @@ AS
 BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT ON;
-
-    IF NULLIF(LTRIM(RTRIM(@Ptitulo)), '') IS NULL
-        THROW 50001, 'El titulo es obligatorio.', 1;
-
-    IF NULLIF(LTRIM(RTRIM(@Pdescripcion)), '') IS NULL
-        THROW 50002, 'La descripcion es obligatoria.', 1;
-
-    IF @PfechaVencimiento IS NULL
-        THROW 50003, 'La fecha de vencimiento es obligatoria.', 1;
-
-    IF NULLIF(LTRIM(RTRIM(@PusuarioCreador)), '') IS NULL
-        THROW 50004, 'El usuario creador es obligatorio.', 1;
 
     DECLARE @Involucrados TABLE
     (
@@ -54,9 +42,6 @@ BEGIN
 
         IF NULLIF(@UsuarioActual, '') IS NOT NULL
         BEGIN
-            IF LEN(@UsuarioActual) > 100
-                THROW 50006, 'El usuario involucrado no puede superar los 100 caracteres.', 1;
-
             IF NOT EXISTS
             (
                 SELECT 1
@@ -227,9 +212,40 @@ BEGIN
 
 		SET @descripcionHtml = REPLACE
 		(
-			REPLACE(@descripcion, CHAR(13) + CHAR(10), '<br />'),
+			REPLACE
+			(
+				REPLACE
+				(
+					@descripcion,
+					CHAR(9),
+					'&nbsp;&nbsp;&nbsp;&nbsp;'
+				),
+				'&#x9;',
+				'&nbsp;&nbsp;&nbsp;&nbsp;'
+			),
+			'&#9;',
+			'&nbsp;&nbsp;&nbsp;&nbsp;'
+		);
+
+		SET @descripcionHtml = REPLACE
+		(
+			REPLACE(@descripcionHtml, CHAR(13) + CHAR(10), '<br />'),
 			CHAR(10),
 			'<br />'
+		);
+
+		SET @descripcionHtml = REPLACE
+		(
+			@descripcionHtml,
+			'<p>',
+			'<p style="margin: 6px 0;">'
+		);
+
+		SET @descripcionHtml = REPLACE
+		(
+			@descripcionHtml,
+			'<P>',
+			'<p style="margin: 6px 0;">'
 		);
 
 		SET @asunto = 'Tarea: ' + ISNULL(@titulo, '');
@@ -248,16 +264,12 @@ BEGIN
 				ISNULL(@titulo, '') + '</p>' +
 			'<p style="font-size: 14px; margin: 0 0 10px 0;"><strong>Fecha de vencimiento:</strong> ' +
 				ISNULL(@fechaCaducidad, '') + '</p>' +
-			'<table width="100%" style="border-collapse: collapse; table-layout: auto; margin: 0 0 10px 0;">' +
-				'<tr>' +
-					'<td width="1%" style="font-size: 14px; white-space: nowrap; vertical-align: top; padding: 0 5px 10px 0;">' +
-						'<strong>Descripción:</strong>' +
-					'</td>' +
-					'<td style="font-size: 14px; vertical-align: top; padding: 0 0 10px 0; word-wrap: break-word; overflow-wrap: break-word;">' +
-						ISNULL(@descripcionHtml, '') +
-					'</td>' +
-				'</tr>' +
-			'</table>' +
+			'<div style="font-size: 14px; margin: 0 0 6px 0;">' +
+				'<strong>Descripción:</strong>' +
+			'</div>' +
+			'<div style="font-size: 14px; margin: 0 0 10px 0; word-wrap: break-word; overflow-wrap: break-word;">' +
+				ISNULL(@descripcionHtml, '') +
+			'</div>' +
 			'<hr style="border: 0; border-top: 1px solid #ddd; margin: 0 0 10px 0;" />';
 
 		SET @firma =

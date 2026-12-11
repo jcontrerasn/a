@@ -1,6 +1,6 @@
 USE [SM_PRUEBA]
 GO
-/****** Object:  StoredProcedure [dbo].[pr_trackit_ActualizarTareaAnotaciones]    Script Date: 7/12/2026 17:02:23 ******/
+/****** Object:  StoredProcedure [dbo].[pr_trackit_ActualizarTareaAnotaciones]    Script Date: 10/12/2026 07:58:38 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -14,18 +14,6 @@ AS
 BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT ON;
-
-    IF @PidTarea IS NULL OR @PidTarea <= 0
-        THROW 50018, 'El Id de la tarea debe ser mayor que cero.', 1;
-
-    IF NULLIF(LTRIM(RTRIM(@PusuarioAutor)), '') IS NULL
-        THROW 50019, 'El usuario autor es obligatorio.', 1;
-
-    IF NULLIF(LTRIM(RTRIM(@Pcomentario)), '') IS NULL
-        THROW 50020, 'El comentario es obligatorio.', 1;
-
-    IF LEN(@PusuarioAutor) > 100
-        THROW 50021, 'El usuario autor no puede superar los 100 caracteres.', 1;
 
     BEGIN TRY
         BEGIN TRANSACTION;
